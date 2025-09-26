@@ -1,0 +1,420 @@
+<!DOCTYPE html>
+<html lang="tl">
+<head>
+    <meta charset="UTF-8">
+    <!-- ITO ANG PINAKAMAHALAGA PARA SA RESPONSIVE DESIGN -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bantay Kalidad 2.3: Responsive Edition</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;700&family=Share+Tech+Mono&display=swap');
+
+        :root {
+            --bg-color: #1a1a2e;
+            --primary-color: #0f3460;
+            --secondary-color: #16213e;
+            --font-color: #e3e3e3;
+            --success-color: #00ffab;
+            --fail-color: #ff5252;
+            --cyan-glow: 0 0 5px #00c8ff, 0 0 10px #00c8ff, 0 0 20px #00c8ff;
+        }
+
+        /* General Body styles for smooth experience */
+        html {
+            font-size: 16px;
+        }
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(135deg, var(--bg-color) 0%, #100f1c 100%);
+            color: var(--font-color);
+            text-align: center;
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            overflow-x: hidden; /* Prevent horizontal scroll */
+        }
+
+        #restart-container {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 2000;
+        }
+        #restart-btn {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            border: 2px solid #00c8ff;
+            background-color: rgba(15, 52, 96, 0.8);
+            color: #00c8ff;
+            font-size: 1.5em;
+            cursor: pointer;
+            transition: all 0.4s ease;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            backdrop-filter: blur(5px);
+        }
+        #restart-btn:hover {
+            background-color: #00c8ff;
+            color: var(--primary-color);
+            transform: rotate(360deg) scale(1.1);
+            box-shadow: var(--cyan-glow);
+        }
+
+        .container {
+            width: 100%;
+            max-width: 1200px;
+            animation: fadeIn 1s;
+        }
+
+        h1 {
+            font-family: 'Share Tech Mono', monospace;
+            color: #fff;
+            font-size: 3em;
+            text-shadow: var(--cyan-glow);
+            letter-spacing: 3px;
+            animation: fadeInDown 1s ease-out;
+            margin-bottom: 0;
+        }
+
+        p.intro {
+            font-size: 1.2em;
+            max-width: 800px;
+            margin: 10px auto 30px;
+            animation: fadeInUp 1.2s ease-out;
+        }
+        
+        .quality-meter-container {
+            width: 90%;
+            max-width: 600px;
+            height: 30px;
+            background-color: var(--secondary-color);
+            border-radius: 15px;
+            margin: 20px auto;
+            border: 2px solid #00c8ff;
+            box-shadow: inset 0 0 10px #000;
+            overflow: hidden;
+            position: relative;
+        }
+        .quality-meter-bar {
+            width: 0%;
+            height: 100%;
+            background: linear-gradient(90deg, #00c8ff, var(--success-color));
+            border-radius: 12px;
+            transition: width 0.5s ease-in-out;
+            box-shadow: 0 0 15px var(--success-color);
+        }
+        .quality-meter-text {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            color: #fff;
+            font-weight: bold;
+            text-shadow: 1px 1px 2px #000;
+        }
+        
+        /* --- UPGRADED TO FLEXBOX FOR RESPONSIVENESS --- */
+        .heroes-grid {
+            perspective: 1000px; 
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 20px; /* Modern way to add space between flex items */
+        }
+        .hero-card {
+            background-color: transparent;
+            width: 180px;
+            height: 220px;
+            border: none;
+            cursor: pointer;
+            /* margin is replaced by gap in parent */
+            display: none; /* still hide by default */
+        }
+        .hero-card-inner {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            text-align: center;
+            transition: transform 0.8s;
+            transform-style: preserve-3d;
+        }
+        .hero-card.is-flipped .hero-card-inner { transform: rotateY(180deg); }
+        .hero-card.awakened { cursor: default; }
+        .hero-card-front, .hero-card-back {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            -webkit-backface-visibility: hidden;
+            backface-visibility: hidden;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            border-radius: 15px;
+            border: 2px solid #00c8ff;
+            box-shadow: 0 0 15px rgba(0, 200, 255, 0.5);
+        }
+        .hero-card-front { background: linear-gradient(145deg, var(--primary-color), var(--secondary-color)); }
+        .hero-card-back {
+            background: linear-gradient(145deg, #005269, var(--success-color));
+            color: white;
+            transform: rotateY(180deg);
+        }
+        .hero-icon, .hero-silhouette {
+            font-size: 5em;
+            text-shadow: 0 0 10px #fff;
+        }
+        .hero-name {
+            margin-top: 10px;
+            font-weight: bold;
+            font-size: 1.4em;
+        }
+        
+        /* MODALS */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.8);
+            animation: fadeIn 0.5s;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        .modal-content {
+            background: var(--secondary-color);
+            padding: 30px;
+            border: 2px solid #00c8ff;
+            width: 90%;
+            max-width: 600px;
+            border-radius: 20px;
+            box-shadow: 0 0 25px #00c8ff;
+            text-align: center;
+            animation: slideInUp 0.5s;
+        }
+        .modal-scenario { font-style: italic; font-size: 1.1em; margin-bottom: 20px; color: #ccc; }
+        .modal-question { font-weight: bold; font-size: 1.4em; margin-bottom: 25px; color: #fff; }
+        .options button {
+            display: block;
+            width: 100%;
+            padding: 15px;
+            margin: 10px 0;
+            font-size: 1.1em;
+            border-radius: 10px;
+            border: 2px solid #00c8ff;
+            cursor: pointer;
+            background-color: var(--primary-color);
+            color: var(--font-color);
+            transition: all 0.3s;
+        }
+        .options button:hover {
+            background-color: #00c8ff;
+            color: var(--primary-color);
+            box-shadow: 0 0 15px #00c8ff;
+        }
+        #final-challenge-container { display: none; animation: zoomIn 1s; }
+        .final-boss {
+            font-size: 8em;
+            color: var(--fail-color);
+            animation: shake 0.82s cubic-bezier(.36,.07,.19,.97) both infinite;
+            text-shadow: 0 0 15px var(--fail-color);
+        }
+
+        /* ANIMATIONS */
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+        @keyframes fadeInDown { from { opacity: 0; transform: translateY(-50px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes fadeInUp { from { opacity: 0; transform: translateY(50px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes slideInUp { from { transform: translateY(100px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+        @keyframes zoomIn { from { opacity: 0; transform: scale(0.5); } to { opacity: 1; transform: scale(1); } }
+        @keyframes shake {
+          10%, 90% { transform: translate3d(-1px, 0, 0); } 20%, 80% { transform: translate3d(2px, 0, 0); }
+          30%, 50%, 70% { transform: translate3d(-4px, 0, 0); } 40%, 60% { transform: translate3d(4px, 0, 0); }
+        }
+        .shake-body { animation: shake 0.5s; }
+
+        /* --- RESPONSIVE DESIGN MEDIA QUERIES --- */
+        
+        /* For Tablets and smaller devices */
+        @media screen and (max-width: 768px) {
+            h1 { font-size: 2.5em; }
+            p.intro { font-size: 1.1em; }
+            .hero-card {
+                width: 160px;
+                height: 200px;
+            }
+            .hero-icon, .hero-silhouette { font-size: 4em; }
+            .hero-name { font-size: 1.2em; }
+        }
+        
+        /* For Mobile Phones */
+        @media screen and (max-width: 480px) {
+            body { padding: 10px; }
+            h1 { font-size: 2.2em; letter-spacing: 2px; }
+            p.intro { font-size: 1em; }
+
+            #restart-btn { width: 45px; height: 45px; font-size: 1.2em; }
+
+            .heroes-grid { gap: 10px; }
+            .hero-card {
+                width: 140px;
+                height: 180px;
+            }
+            .hero-name { font-size: 1.1em; }
+
+            .modal-content { padding: 20px; }
+            .modal-question { font-size: 1.2em; }
+            .options button { font-size: 1em; padding: 12px; }
+            .final-boss { font-size: 6em; }
+        }
+
+    </style>
+</head>
+<body>
+
+    <div id="restart-container">
+        <button id="restart-btn" title="I-reset ang Laro">
+            <i class="fa-solid fa-arrows-rotate"></i>
+        </button>
+    </div>
+
+    <div class="container" id="game-container">
+        <h1>Bantay Kalidad 2.3</h1>
+        <p class="intro">Isang Super Bug ang nagbabanta sa digital world! Gisingin ang sampung depensa para talunin ito. Magsimula sa unang hero.</p>
+
+        <div class="quality-meter-container">
+            <div class="quality-meter-bar" id="quality-meter-bar"></div>
+            <div class="quality-meter-text" id="quality-meter-text">0 / 10 AWAKENED</div>
+        </div>
+
+        <div class="heroes-grid" id="heroes-grid"></div>
+        
+        <div id="final-challenge-container">
+             <div class="final-boss"><i class="fa-solid fa-bug"></i></div>
+            <h1>THE FINAL BUG!</h1>
+            <p class="intro">Isang app ang biglang nag-crash! Anong kapangyarihan ang unang-unang dapat tingnan para malaman kung ano ang mali sa ginagawa ng app?</p>
+            <div class="options" id="final-options"></div>
+        </div>
+    </div>
+
+    <div id="challenge-modal" class="modal" style="display: none;">
+        <div class="modal-content">
+            <p class="modal-scenario" id="modal-scenario"></p>
+            <h3 class="modal-question" id="modal-question"></h3>
+            <div class="options" id="modal-options"></div>
+        </div>
+    </div>
+
+    <script>
+        document.getElementById('restart-btn').addEventListener('click', () => location.reload());
+
+        const heroesData = [
+            { id: 'functionality', name: 'Functio-Knight', icon: '<i class="fa-solid fa-shield-halved"></i>', scenario: 'Naglalaro ka ng paborito mong mobile game. Sa gitna ng laban, bigla na lang ayaw gumana ng "Attack" button!', question: 'Ano ang kapangyarihan na kulang sa game na ito?', options: [{ text: 'Dapat tama at walang mali ang lahat ng ginagawa ng software.', correct: true }, { text: 'Dapat mabilis ito i-download.', correct: false }, { text: 'Dapat maganda ang kulay ng mga button.', correct: false }] },
+            { id: 'efficiency', name: 'Efficiency-Girl', icon: '<i class="fa-solid fa-bolt"></i>', scenario: 'May bago kang photo editing app. Ang ganda ng features, pero 10 minuto ka pa lang gumagamit, ubos na agad ang 50% ng battery mo!', question: 'Anong kapangyarihan ang dapat taglayin ng app?', options: [{ text: 'Dapat may kakayahang mag-iba ng wika.', correct: false }, { text: 'Dapat mabilis at hindi maaksaya sa memory o baterya.', correct: true }, { text: 'Dapat madaling i-install.', correct: false }] },
+            { id: 'compatibility', name: 'Compati-Bida', icon: '<i class="fa-solid fa-mobile-screen-button"></i><i class="fa-solid fa-desktop"></i>', scenario: 'Pinakita ng kaibigan mo ang isang cool na laro sa kanyang Android phone. Excited ka itong i-download, pero nalaman mong hindi pala ito available para sa iyong iPhone.', question: 'Anong mahalagang kapangyarihan ang wala sa larong iyon?', options: [{ text: 'Kayang ayusin ng mga developer.', correct: false }, { text: 'Kayang gamitin kahit ng mga lolo at lola.', correct: false }, { text: 'Kayang gumana sa iba\'t ibang devices at operating systems.', correct: true }] },
+            { id: 'accessibility', name: 'Access-Ibilis', icon: '<i class="fa-solid fa-universal-access"></i>', scenario: 'Si Lolo Jose ay gustong subukan ang bagong social media app. Ngunit, dahil malabo na ang kanyang mata, hindi niya mabasa ang maliliit na text sa app.', question: 'Paano magiging "Super Bida" ang app para kay Lolo Jose?', options: [{ text: 'Dapat madaling gamitin para sa lahat, kahit may kapansanan.', correct: true }, { text: 'Dapat nasa wikang English lang.', correct: false }, { text: 'Dapat mabilis lang ang laro.', correct: false }] },
+            { id: 'installability', name: 'Install-Lord', icon: '<i class="fa-solid fa-download"></i>', scenario: 'Nag-download ka ng isang malaking file para sa isang PC game. Pagkatapos ng isang oras na paghihintay, nag-error ang installation sa 99%!', question: 'Anong kapangyarihan ang nawawala sa installer ng game?', options: [{ text: 'Dapat mabilis ang internet connection mo.', correct: false }, { text: 'Dapat madaling i-install at i-uninstall sa device.', correct: true }, { text: 'Dapat maraming characters ang laro.', correct: false }] },
+            { id: 'localization', name: 'Lokal-Hero', icon: '<i class="fa-solid fa-globe"></i>', scenario: 'Isang sikat na app mula sa Japan ang dumating sa Pilipinas. Ang problema, lahat ng menu at instructions ay nakasulat pa rin sa Japanese.', question: 'Anong kapangyarihan ang kailangan ng app para maintindihan ng mga Pinoy?', options: [{ text: 'Ang umangkop sa iba\'t ibang wika at kultura.', correct: true }, { text: 'Ang gumana sa lahat ng cellphone.', correct: false }, { text: 'Ang maging mabilis at hindi ma-lag.', correct: false }] },
+            { id: 'maintainability', name: 'Maintain-A-Man', icon: '<i class="fa-solid fa-wrench"></i>', scenario: 'May nakitang bug ang mga users sa isang app. Gusto itong ayusin ng mga developer, pero ang code ng app ay sobrang gulo kaya inaabot sila ng isang buwan para lang sa maliit na pag-aayos.', question: 'Anong katangian ang kulang sa code ng app?', options: [{ text: 'Mura ang pagkakagawa sa app.', correct: false }, { text: 'Kulang sa marketing ang app.', correct: false }, { text: 'Dapat madaling ayusin, i-update, at i-improve ng developers.', correct: true }] },
+            { id: 'efficiency2', name: 'Efficiency-Girl', icon: '<i class="fa-solid fa-bolt"></i>', scenario: 'Excited kang buksan ang isang bagong online game, pero umaabot ng limang minuto bago pa lang lumabas ang main menu. Halos lahat ng kaibigan mo ay ayaw na itong laruin dahil sa bagal.', question: 'Anong kapangyarihan ang kulang sa game na ito para maging mas masaya itong laruin?', options: [{ text: 'Dapat madaling i-install.', correct: false }, { text: 'Dapat mabilis at hindi maaksaya sa oras ng user.', correct: true }, { text: 'Dapat may Filipino language.', correct: false }] },
+            { id: 'functionality2', name: 'Functio-Knight', icon: '<i class="fa-solid fa-shield-halved"></i>', scenario: 'Pagkatapos ng tatlong oras na paglalaro at pag-level up ng iyong character, biglang nag-brownout! Pagbalik ng kuryente at pagbukas mo ng laro, nalaman mong hindi pala na-save ang lahat ng pinaghirapan mo at balik ka sa umpisa.', question: 'Anong kritikal na kapangyarihan ang kinalimutan ng mga gumawa ng laro?', options: [{ text: 'Dapat gumagana nang tama ang lahat ng features, tulad ng auto-save.', correct: true }, { text: 'Dapat gumagana sa lahat ng computer.', correct: false }, { text: 'Dapat madali lang ayusin ng developers.', correct: false }] },
+            { id: 'compatibility2', name: 'Compati-Bida', icon: '<i class="fa-solid fa-mobile-screen-button"></i><i class="fa-solid fa-desktop"></i>', scenario: 'Gumawa ka ng school project gamit ang isang website editor sa Google Chrome, at ang ganda ng kinalabasan. Pero nang buksan ito ng teacher mo sa kanyang laptop na gumagamit ng Microsoft Edge, nagkagulo-gulo ang mga text at nawawala ang mga picture.', question: 'Anong kapangyarihan ang dapat taglayin ng website editor para hindi ito nangyari?', options: [{ text: 'Dapat mabilis itong gamitin.', correct: false }, { text: 'Dapat kayang gamitin ng may kapansanan.', correct: false }, { text: 'Dapat pareho ang itsura at ganda nito kahit saang web browser tignan.', correct: true }] }
+        ].map(h => ({ ...h, awakened: false })); 
+
+        const heroesGrid = document.getElementById('heroes-grid');
+        const challengeModal = document.getElementById('challenge-modal');
+        const finalChallengeContainer = document.getElementById('final-challenge-container');
+        let currentHeroIndex = 0;
+
+        function createHeroCard(hero, index) {
+            const card = document.createElement('div');
+            card.className = 'hero-card';
+            card.dataset.id = hero.id;
+            card.style.animation = `zoomIn ${0.5 + index * 0.2}s forwards`;
+            card.innerHTML = `<div class="hero-card-inner"><div class="hero-card-front"><div class="hero-silhouette"><i class="fa-solid fa-question"></i></div><div class="hero-name">???</div></div><div class="hero-card-back"><div class="hero-icon">${hero.icon}</div><div class="hero-name">${hero.name}</div></div></div>`;
+            card.addEventListener('click', () => { if (!hero.awakened && index === currentHeroIndex) { showChallenge(hero); } });
+            heroesGrid.appendChild(card);
+        }
+
+        function showChallenge(hero) {
+            document.getElementById('modal-scenario').innerText = hero.scenario;
+            document.getElementById('modal-question').innerText = hero.question;
+            const optionsContainer = document.getElementById('modal-options');
+            optionsContainer.innerHTML = '';
+            const shuffledOptions = [...hero.options].sort(() => Math.random() - 0.5);
+            shuffledOptions.forEach(option => {
+                const button = document.createElement('button');
+                button.innerText = option.text;
+                button.onclick = () => checkAnswer(option.correct, hero);
+                optionsContainer.appendChild(button);
+            });
+            challengeModal.style.display = 'flex';
+        }
+
+        function checkAnswer(isCorrect, hero) {
+            challengeModal.style.display = 'none';
+            if (isCorrect) {
+                hero.awakened = true;
+                const card = document.querySelector(`.hero-card[data-id='${hero.id}']`);
+                card.classList.add('is-flipped', 'awakened');
+                currentHeroIndex++;
+                updateQualityMeter();
+                if (currentHeroIndex < heroesData.length) {
+                    setTimeout(() => { document.querySelectorAll('.hero-card')[currentHeroIndex].style.display = 'inline-block'; }, 500);
+                } else {
+                    setTimeout(initiateFinalChallenge, 1000);
+                }
+            } else {
+                document.body.classList.add('shake-body');
+                setTimeout(() => document.body.classList.remove('shake-body'), 500);
+                alert('Maling sagot! Ang Super Bug ay lumalakas! Subukan muli.');
+            }
+        }
+        
+        function updateQualityMeter(){
+            const awakenedCount = heroesData.filter(h => h.awakened).length;
+            const percentage = (awakenedCount / heroesData.length) * 100;
+            document.getElementById('quality-meter-bar').style.width = `${percentage}%`;
+            document.getElementById('quality-meter-text').textContent = `${awakenedCount} / ${heroesData.length} AWAKENED`;
+        }
+
+        function initiateFinalChallenge() {
+            heroesGrid.style.display = 'none';
+            finalChallengeContainer.style.display = 'block';
+            const finalOptionsContainer = document.getElementById('final-options');
+            const finalOptions = heroesData.map(hero => ({ text: hero.name, correct: hero.id === 'functionality' }))
+            .filter((value, index, self) => self.findIndex(v => v.text === value.text) === index)
+            .sort(() => Math.random() - 0.5);
+            finalOptions.forEach(opt => {
+                const button = document.createElement('button');
+                button.innerText = opt.text;
+                button.onclick = () => {
+                    if (opt.correct) {
+                        finalChallengeContainer.innerHTML = `<div class="hero-icon" style="font-size: 8em; color: var(--success-color);">${heroesData.find(h=>h.id==='functionality').icon}</div><h1>BUG DEFEATED!</h1><p class="intro">Magaling! Ginamit mo ang kapangyarihan ng Functionality para mahanap ang problema! Ligtas na ang digital world dahil sa'yo!</p>`;
+                    } else {
+                        finalChallengeContainer.querySelector('.final-boss').style.color = 'yellow';
+                        alert('Hindi iyan! Lumakas lalo ang bug! Subukan ulit!');
+                    }
+                };
+                finalOptionsContainer.appendChild(button);
+            });
+        }
+        
+        function startGame(){
+             heroesData.forEach((hero, index) => createHeroCard(hero, index));
+             document.querySelectorAll('.hero-card')[0].style.display = 'inline-block';
+        }
+        
+        startGame();
+
+    </script>
+</body>
+</html>
